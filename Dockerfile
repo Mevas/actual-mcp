@@ -15,6 +15,14 @@ RUN npm run build
 # Reason: prune here so the release stage gets compiled production modules without needing a toolchain.
 RUN npm prune --omit=dev
 
+# Reason: on every budget load @actual-app/api starts a timer that backs up the whole budget
+# every 15 minutes (copies db.sqlite, then zips it): ~140 MB written each time, 13.5 GB a day
+# for a 121 MB budget. The Actual server holds the real budget and this local copy is
+# re-downloaded on start, so the backups only wear the disk. Fails the build if the line moves.
+RUN f=node_modules/@actual-app/api/dist/index.js \
+ && sed -i 's|if (process.env.NODE_ENV !== "test") startBackupService(id);|/* no local budget backups */|' "$f" \
+ && grep -q 'no local budget backups' "$f"
+
 # ---- Release ----
 FROM node:24-alpine AS release
 
