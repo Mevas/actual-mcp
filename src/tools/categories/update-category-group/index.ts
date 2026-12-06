@@ -3,11 +3,11 @@
 // ----------------------------
 
 import { successWithJson, errorFromCatch } from '../../../utils/response.js';
-import { updateCategoryGroup } from '../../../actual-api.js';
+import { getCategoryGroups, updateCategoryGroup } from '../../../actual-api.js';
 
 export const schema = {
   name: 'update-category-group',
-  description: 'Update a category group',
+  description: 'Rename a category group, or hide or show it.',
   inputSchema: {
     type: 'object',
     properties: {
@@ -19,8 +19,12 @@ export const schema = {
         type: 'string',
         description: 'New name for the category group',
       },
+      hidden: {
+        type: 'boolean',
+        description: 'true hides the group, false shows it again.',
+      },
     },
-    required: ['id', 'name'],
+    required: ['id'],
   },
 };
 
@@ -32,11 +36,20 @@ export async function handler(
       return errorFromCatch('id is required and must be a string');
     }
 
-    const data: Record<string, unknown> = { name: args.name };
+    const current = (await getCategoryGroups()).find((g) => g.id === args.id);
+    if (!current) {
+      return errorFromCatch(`No category group with id ${args.id}`);
+    }
+
+    // Reason: Actual's update validates `name` as required, so it must always be sent.
+    const data: Record<string, unknown> = { name: typeof args.name === 'string' ? args.name : current.name };
+    if (typeof args.hidden === 'boolean') {
+      data.hidden = args.hidden;
+    }
 
     await updateCategoryGroup(args.id, data);
 
-    return successWithJson('Successfully updated category ' + args.id);
+    return successWithJson('Successfully updated category group ' + args.id);
   } catch (err) {
     return errorFromCatch(err);
   }

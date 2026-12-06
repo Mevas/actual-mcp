@@ -20,8 +20,11 @@ The Actual Budget MCP Server allows you to interact with your personal financial
 
 - **`get-transactions`** - Retrieve and filter transactions by account, date, amount, category, or payee
 - **`create-transaction`** - Create a new transaction in an account with optional category, payee, and notes
-- **`update-transaction`** - Update an existing transaction with new category, payee, notes, or amount
+- **`update-transaction`** - Update an existing transaction with new category, payee, notes, or amount, or link it to the schedule it pays
 - **`get-accounts`** - Retrieve a list of all accounts with their current balance and ID
+- **`create-account`** / **`update-account`** - Create an account (on or off budget, with an optional starting balance) or rename one
+- **`close-account`** / **`reopen-account`** - Close an account, moving a remaining balance to another account, or reopen it
+- **`run-query`** - Read anything in the budget with an ActualQL query (filters, joined fields, grouping, sums)
 - **`balance-history`** - View account balance changes over time
 
 #### Reporting & Analytics
@@ -52,12 +55,12 @@ The Actual Budget MCP Server allows you to interact with your personal financial
 #### Categories
 
 - **`get-grouped-categories`** - Retrieve a list of all category groups with their categories
-- **`create-category`** - Create a new category within a category group
-- **`update-category`** - Update an existing category's name or group
-- **`delete-category`** - Delete a category
+- **`create-category`** - Create a new category within a category group (an income category in the income group)
+- **`update-category`** - Rename a category, hide or show it, or move it to another group (its income or expense type follows the group)
+- **`delete-category`** - Delete a category, moving its transactions and budgeted amounts to another one
 - **`create-category-group`** - Create a new category group
-- **`update-category-group`** - Update a category group's name
-- **`delete-category-group`** - Delete a category group
+- **`update-category-group`** - Rename a category group, or hide or show it
+- **`delete-category-group`** - Delete a category group, moving its categories' transactions and budgeted amounts to another category
 
 #### Payees
 
