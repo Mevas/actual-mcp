@@ -41,7 +41,7 @@ export async function handler(
       return errorFromCatch(`No category group with id ${args.id}`);
     }
 
-    // Reason: Actual's update validates `name` as required, so it must always be sent.
+    // Reason: Actual's update upper-cases `name` unconditionally, so it must always be sent.
     const data: Record<string, unknown> = { name: typeof args.name === 'string' ? args.name : current.name };
     if (typeof args.hidden === 'boolean') {
       data.hidden = args.hidden;

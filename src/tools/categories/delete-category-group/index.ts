@@ -35,8 +35,19 @@ export async function handler(
     }
     const transferCategoryId = typeof args.transferCategoryId === 'string' ? args.transferCategoryId : undefined;
 
-    if (!transferCategoryId) {
-      const group = (await getCategoryGroups()).find((g) => g.id === args.id);
+    const allGroups = await getCategoryGroups();
+    const group = allGroups.find((g) => g.id === args.id);
+    if (transferCategoryId) {
+      // Reason: unlike a single category's delete, Actual checks nothing about the target here; a missing
+      // target or one inside the group leaves the transactions pointing at a deleted category.
+      const target = allGroups.flatMap((g) => g.categories ?? []).find((c) => c.id === transferCategoryId);
+      if (!target || target.group_id === args.id) {
+        return errorFromCatch('transferCategoryId must be an existing category outside this group');
+      }
+      if (group && target.is_income !== group.is_income) {
+        return errorFromCatch('Cannot transfer between income and expense categories');
+      }
+    } else {
       for (const category of group?.categories ?? []) {
         if (await categoryInUse(category.id)) {
           return errorFromCatch(

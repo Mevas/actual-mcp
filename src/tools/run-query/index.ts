@@ -11,7 +11,8 @@ export const schema = {
     'Read anything in the budget with an ActualQL query, for questions the other tools do not answer. ' +
     'Tables include transactions, accounts, categories, category_groups, payees, schedules and rules. ' +
     'Fields can follow links with dots ("payee.name", "category.name", "account.offbudget"). ' +
-    'Amounts are integers without decimals. Read-only.',
+    'Amounts are integers without decimals. Read-only. Pass select and limit on transactions: without them ' +
+    'every field of every line comes back.',
   inputSchema: {
     type: 'object',
     properties: {

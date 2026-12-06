@@ -92,6 +92,21 @@ describe.skipIf(!ctx.syncId)('categories, accounts, schedule links and queries (
     expect(row.category).toBe(target);
   });
 
+  it('refuses to delete a group into one of its own categories', async () => {
+    const groupName = `E2E Kids ${randomUUID()}`;
+    expect((await mcp.callTool('create-category-group', { name: groupName })).isError).toBe(false);
+    const groupId = (await groups()).find((g) => g.name === groupName)!.id;
+    const used = await createCategory(`E2E Kids toys ${randomUUID()}`, groupId);
+    const inside = await createCategory(`E2E Kids misc ${randomUUID()}`, groupId);
+    await spend(used, `E2E kids ${randomUUID()}`);
+
+    for (const transferCategoryId of [inside, 'no-such-category']) {
+      const res = await mcp.callTool('delete-category-group', { id: groupId, transferCategoryId });
+      expect(res.isError, res.text).toBe(true);
+    }
+    expect(await category(used)).toBeDefined();
+  });
+
   it('deletes an unused category without a target', async () => {
     const id = await createCategory(`E2E Unused ${randomUUID()}`, ctx.ids.categoryGroups['Everyday']);
     const res = await mcp.callTool('delete-category', { id });
