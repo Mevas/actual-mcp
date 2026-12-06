@@ -66,6 +66,11 @@ import * as applyBudgetTemplates from './budget-templates/apply-budget-templates
 import * as getPreferences from './preferences/get-preferences/index.js';
 import * as setPreference from './preferences/set-preference/index.js';
 import * as reconcileAccount from './reconcile-account/index.js';
+import * as createAccount from './accounts/create-account/index.js';
+import * as updateAccount from './accounts/update-account/index.js';
+import * as closeAccount from './accounts/close-account/index.js';
+import * as reopenAccount from './accounts/reopen-account/index.js';
+import * as runQuery from './run-query/index.js';
 
 const readTools = [
   getTransactions,
@@ -89,6 +94,7 @@ const readTools = [
   getNotes,
   checkBudgetTemplates,
   getPreferences,
+  runQuery,
 ];
 
 const writeTools = [
@@ -131,6 +137,10 @@ const writeTools = [
   applyBudgetTemplates,
   setPreference,
   reconcileAccount,
+  createAccount,
+  updateAccount,
+  closeAccount,
+  reopenAccount,
 ];
 
 export const setupTools = (server: Server, enableWrite: boolean): void => {

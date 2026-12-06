@@ -114,6 +114,13 @@ export const UpdateTransactionArgsSchema = z.object({
     .optional()
     .describe('A unique id usually given by the bank, if importing. Use this to avoid duplicate transactions'),
   cleared: z.boolean().optional().describe('A flag indicating if the transaction has cleared or not'),
+  schedule: z
+    .string()
+    .nullable()
+    .optional()
+    .describe(
+      'Link this transaction to a schedule as its payment (the schedule then shows it as paid), or null to unlink it'
+    ),
   subtransactions: z
     .array(UpdateSubtransactionSchema)
     .optional()

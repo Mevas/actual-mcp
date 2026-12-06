@@ -159,10 +159,17 @@ export function updateCategory(id: string, args: Record<string, unknown>): Promi
 }
 
 /**
- * Deletes a category by identifier.
+ * Deletes a category, moving its transactions and budgeted amounts to `transferCategoryId` when given.
  */
-export function deleteCategory(id: string): Promise<void> {
-  return getActualConnection().run(() => api.deleteCategory(id));
+export function deleteCategory(id: string, transferCategoryId?: string): Promise<void> {
+  return getActualConnection().run(() => api.deleteCategory(id, transferCategoryId));
+}
+
+/**
+ * Whether deleting a category would orphan data: it has transactions or a budgeted amount in some month.
+ */
+export async function categoryInUse(id: string): Promise<boolean> {
+  return (await send('must-category-transfer', { id })) === true;
 }
 
 /**
@@ -182,10 +189,10 @@ export function updateCategoryGroup(id: string, args: Record<string, unknown>): 
 }
 
 /**
- * Deletes a category group by identifier.
+ * Deletes a category group, moving its categories' data to `transferCategoryId` when given.
  */
-export function deleteCategoryGroup(id: string): Promise<unknown> {
-  return getActualConnection().run(() => api.deleteCategoryGroup(id));
+export function deleteCategoryGroup(id: string, transferCategoryId?: string): Promise<unknown> {
+  return getActualConnection().run(() => api.deleteCategoryGroup(id, transferCategoryId));
 }
 
 /**
@@ -225,6 +232,68 @@ export function deleteTransaction(id: string): Promise<unknown> {
  */
 export function runBankSync(accountId?: string): Promise<void> {
   return getActualConnection().run(() => api.runBankSync(accountId ? { accountId } : undefined));
+}
+
+/**
+ * Creates an account, with a starting balance transaction when `initialBalance` is given, and returns its id.
+ */
+export function createAccount(
+  account: { name: string; offbudget?: boolean },
+  initialBalance?: number
+): Promise<string> {
+  return getActualConnection().run(() => api.createAccount(account, initialBalance));
+}
+
+/**
+ * Renames an account.
+ */
+export function updateAccount(id: string, fields: { name: string }): Promise<void> {
+  return getActualConnection().run(() => api.updateAccount(id, fields));
+}
+
+/**
+ * Closes an account. A non-zero balance needs `transferAccountId`, which receives it as a transfer
+ * (categorized with `transferCategoryId` when that transfer crosses the budget boundary).
+ */
+export function closeAccount(id: string, transferAccountId?: string, transferCategoryId?: string): Promise<void> {
+  return getActualConnection().run(() => api.closeAccount(id, transferAccountId, transferCategoryId));
+}
+
+/**
+ * Reopens a closed account.
+ */
+export function reopenAccount(id: string): Promise<void> {
+  return getActualConnection().run(() => api.reopenAccount(id));
+}
+
+/** A read-only ActualQL query, as plain data. */
+export interface QuerySpec {
+  table: string;
+  filter?: Record<string, unknown>;
+  select?: string | string[] | Record<string, unknown>[];
+  calculate?: Record<string, unknown> | string;
+  groupBy?: string | string[];
+  orderBy?: string | Record<string, unknown> | Array<string | Record<string, unknown>>;
+  limit?: number;
+  offset?: number;
+  splits?: 'inline' | 'grouped' | 'all' | 'none';
+}
+
+/**
+ * Runs an ActualQL query and returns its `data`: the rows, or the value for `calculate`.
+ */
+export function runQuery(spec: QuerySpec): Promise<unknown> {
+  return getActualConnection().run(async (actualLib) => {
+    let query = actualLib.q(spec.table);
+    if (spec.filter) query = query.filter(spec.filter);
+    query = spec.calculate !== undefined ? query.calculate(spec.calculate) : query.select(spec.select ?? '*');
+    if (spec.groupBy) query = query.groupBy(spec.groupBy);
+    if (spec.orderBy) query = query.orderBy(spec.orderBy);
+    if (spec.limit !== undefined) query = query.limit(spec.limit);
+    if (spec.offset !== undefined) query = query.offset(spec.offset);
+    if (spec.splits) query = query.options({ splits: spec.splits });
+    return ((await api.aqlQuery(query)) as { data: unknown }).data;
+  });
 }
 
 /**

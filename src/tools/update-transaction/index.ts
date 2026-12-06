@@ -8,8 +8,8 @@ import { UpdateTransactionArgsSchema, type UpdateTransactionArgs, ToolInput } fr
 export const schema = {
   name: 'update-transaction',
   description:
-    'Update an existing transaction. Can modify date, amount, payee, category, notes, cleared status, and ' +
-    'subtransactions, including turning a subtransaction into a transfer via transfer_account_id.',
+    'Update an existing transaction. Can modify date, amount, payee, category, notes, cleared status, the ' +
+    'schedule it pays, and subtransactions, including turning a subtransaction into a transfer via transfer_account_id.',
   inputSchema: toJSONSchema(UpdateTransactionArgsSchema) as ToolInput,
 };
 
