@@ -100,7 +100,7 @@ describe.skipIf(!ctx.syncId)('categories, accounts, schedule links and queries (
     const inside = await createCategory(`E2E Kids misc ${randomUUID()}`, groupId);
     await spend(used, `E2E kids ${randomUUID()}`);
 
-    for (const transferCategoryId of [inside, 'no-such-category']) {
+    for (const transferCategoryId of [inside, 'no-such-category', ctx.ids.categories['Salary']]) {
       const res = await mcp.callTool('delete-category-group', { id: groupId, transferCategoryId });
       expect(res.isError, res.text).toBe(true);
     }
